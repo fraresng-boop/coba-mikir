@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coba Mikir? — Hub Pembelajaran @denn.kacungg</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Subtle ambient glow accents inspired by TikTok cyan & rose */
+        .ambient-bg {
+            background-image:
+                radial-gradient(circle at 15% 12%, rgba(6, 182, 212, 0.14), transparent 36%),
+                radial-gradient(circle at 85% 18%, rgba(244, 63, 94, 0.14), transparent 36%),
+                radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.08), transparent 42%);
+        }
+        /* Glassmorphism card utility */
+        .glass-card {
+            background-color: rgba(24, 24, 27, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Hide scrollbar on horizontal topic pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle modal entrance animation */
+        @keyframes dialogIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .dialog-panel {
+            animation: dialogIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Clamp helper for card note snippets */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="ambient-bg min-h-screen flex flex-col font-sans antialiased selection:bg-rose-500 selection:text-white">
+
+    <!-- ==================== STICKY TOP HEADER (SAME PC AESTHETIC ON MOBILE) ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-zinc-950/80 backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+                <!-- Brand Logo -->
+                <a href="#beranda" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-zinc-900 to-rose-500 p-[1.5px] shadow-lg shadow-rose-500/15 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full rounded-[10px] bg-zinc-950 flex items-center justify-center">
+                            <span class="font-display font-extrabold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-rose-400 bg-clip-text text-transparent">CM?</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">Coba Mikir?</span>
+                        <span class="text-[10px] sm:text-[11px] font-medium text-cyan-400 tracking-wide">@denn.kacungg</span>
+                    </div>
+                </a>
+
+                <!-- Navigation & Actions -->
+                <nav class="flex items-center gap-1.5 sm:gap-2">
+                    <a href="#beranda" class="hidden sm:inline-flex px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors">
+                        Beranda
+                    </a>
+                    <button type="button" onclick="openAboutModal()" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors">
+                        Tentang
+                    </button>
+                    <a href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+                       class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors">
+                        <i data-lucide="external-link" class="w-4 h-4 text-rose-400"></i>
+                        <span>TikTok @denn.kacungg</span>
+                    </a>
+                    <button type="button" onclick="openUploadModal()"
+                            class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-rose-500 hover:opacity-95 shadow-lg shadow-rose-500/20 active:scale-95 transition-all shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Upload</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 w-full">
+
+        <!-- HERO SECTION -->
+        <section id="beranda" class="relative overflow-hidden pt-10 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <!-- Pill Badge -->
+                <a href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-xs sm:text-sm font-medium text-zinc-200 hover:border-cyan-400/50 transition-colors mb-5 sm:mb-6">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>Hub Pembelajaran</span>
+                    <span class="text-zinc-500">•</span>
+                    <span class="text-transparent bg-gradient-to-r from-cyan-400 to-rose-400 bg-clip-text font-semibold">@denn.kacungg</span>
+                </a>
+
+                <!-- Headline -->
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.15] mb-4 sm:mb-5">
+                    Arsip Video &amp; Catatan
+                    <span class="block bg-gradient-to-r from-cyan-400 via-white to-rose-400 bg-clip-text text-transparent mt-1">
+                        Coba Mikir?
+                    </span>
+                </h1>
+
+                <!-- Tagline -->
+                <p class="max-w-2xl mx-auto text-sm sm:text-base lg:text-lg text-zinc-400 leading-relaxed mb-7 sm:mb-8">
+                    Simpan video pilihan dari TikTok <strong class="text-zinc-200 font-semibold">@denn.kacungg</strong>, tulis ringkasan pembelajaran, dan temukan kembali ide penting berdasarkan topik kapan saja.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="openUploadModal()"
+                            class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-rose-500 hover:opacity-95 shadow-lg shadow-cyan-500/20 active:scale-95 transition-all">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Upload Konten Baru</span>
+                    </button>
+                    <a href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold text-zinc-200 glass-card hover:bg-white/10 active:scale-95 transition-all">
+                        <i data-lucide="play-circle" class="w-4 h-4 text-rose-400"></i>
+                        <span>Buka TikTok</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARCHIVE SECTION: TOOLBAR + GRID -->
+        <section id="arsip" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 space-y-6 sm:space-y-8">
+
+            <!-- Clean Filter & Search Toolbar (Same Glassmorphic PC Aesthetic) -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Search Input -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Cari judul video, topik, atau catatan pembelajaran..."
+                            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40 transition-all"
+                        >
+                        <button type="button" id="clearSearchBtn" onclick="clearSearch()"
+                                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                                aria-label="Hapus pencarian">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sort Dropdown -->
+                    <div class="relative sm:w-48 shrink-0">
+                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <select id="sortSelect"
+                                class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-zinc-950/70 border border-white/10 text-sm text-zinc-200 focus:outline-none focus:border-cyan-400/60 appearance-none cursor-pointer transition-all">
+                            <option value="newest" class="bg-zinc-900">Terbaru</option>
+                            <option value="oldest" class="bg-zinc-900">Terlama</option>
+                            <option value="title" class="bg-zinc-900">Judul A-Z</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Dynamic Horizontally Scrollable Topic Pills -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <div id="topicPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <span id="itemCountBadge" class="hidden sm:inline-flex items-center text-xs font-medium text-zinc-400 whitespace-nowrap shrink-0">
+                        0 konten
+                    </span>
+                </div>
+            </div>
+
+            <!-- Video Cards Grid (1 col phone, 2 col tablet, 3 col desktop) -->
+            <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Empty State / No Match State -->
+            <div id="emptyStateContainer" class="hidden">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-white/10 bg-zinc-950/70 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="font-display font-bold text-white">Coba Mikir?</span>
+                <span class="text-zinc-600">•</span>
+                <span>Hub Pembelajaran</span>
+                <a href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+                   class="text-cyan-400 hover:text-cyan-300 font-medium transition-colors">
+                    @denn.kacungg
+                </a>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-zinc-500">
+                <button type="button" onclick="openAboutModal()" class="hover:text-zinc-300 transition-colors">Tentang</button>
+                <span>&copy; <span id="currentYear"></span> Coba Mikir?</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: UPLOAD KONTEN ==================== -->
+    <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="dialog-panel glass-card rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-5 sm:px-6 py-4 bg-zinc-900/90 backdrop-blur-md border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-rose-500 flex items-center justify-center">
+                        <i data-lucide="plus" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-white">Upload Konten Pembelajaran</h2>
+                        <p class="text-[11px] text-zinc-400">Tersimpan otomatis di perangkat ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeUploadModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="uploadForm" class="p-5 sm:p-6 space-y-4">
+                <!-- Judul Video -->
+                <div>
+                    <label for="inputTitle" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+                        Judul Video <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="text" id="inputTitle" required
+                           placeholder="Contoh: Cara Berpikir Kritis di Era Digital"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/70 transition-all">
+                </div>
+
+                <!-- Topik & Tanggal -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="inputTopic" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Topik / Kategori
+                        </label>
+                        <input type="text" id="inputTopic" list="topicSuggestions"
+                               placeholder="Misal: Mindset, Teknologi"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/70 transition-all">
+                        <datalist id="topicSuggestions"></datalist>
+                    </div>
+                    <div>
+                        <label for="inputDate" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Tanggal
+                        </label>
+                        <input type="date" id="inputDate"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-400/70 transition-all [color-scheme:dark]">
+                    </div>
+                </div>
+
+                <!-- Link Video TikTok -->
+                <div>
+                    <label for="inputUrl" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+                        Link Video TikTok
+                    </label>
+                    <input type="url" id="inputUrl"
+                           placeholder="https://www.tiktok.com/@denn.kacungg/video/..."
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/70 transition-all">
+                </div>
+
+                <!-- Thumbnail Toggle: URL or File Upload -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+                            Thumbnail Video
+                        </label>
+                        <div class="inline-flex p-0.5 rounded-lg bg-zinc-950 border border-white/10">
+                            <button type="button" id="thumbTabUrl" onclick="switchThumbMode('url')"
+                                    class="px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-500 text-zinc-950 transition-all">
+                                URL Gambar
+                            </button>
+                            <button type="button" id="thumbTabFile" onclick="switchThumbMode('file')"
+                                    class="px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition-all">
+                                Upload File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- URL Input -->
+                    <div id="thumbUrlGroup">
+                        <input type="url" id="inputThumbUrl"
+                               placeholder="https://contoh.com/gambar-thumbnail.jpg"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/70 transition-all">
+                    </div>
+
+                    <!-- File Upload Input -->
+                    <div id="thumbFileGroup" class="hidden">
+                        <label for="inputThumbFile"
+                               class="flex flex-col items-center justify-center w-full py-5 px-4 rounded-xl border-2 border-dashed border-white/15 hover:border-cyan-400/50 bg-zinc-950/50 cursor-pointer transition-colors">
+                            <i data-lucide="image-plus" class="w-6 h-6 text-cyan-400 mb-1.5"></i>
+                            <span class="text-xs font-medium text-zinc-200">Klik untuk pilih gambar dari perangkat</span>
+                            <span class="text-[11px] text-zinc-500 mt-0.5">PNG, JPG, WebP (maks disarankan 2MB)</span>
+                            <input type="file" id="inputThumbFile" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div id="thumbPreviewBox" class="hidden relative aspect-video w-full rounded-xl overflow-hidden bg-zinc-950 border border-white/10">
+                        <img id="thumbPreviewImg" src="" alt="Preview Thumbnail" class="w-full h-full object-cover">
+                        <button type="button" onclick="clearThumbnailPreview()"
+                                class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 hover:bg-black text-white transition-colors"
+                                aria-label="Hapus thumbnail">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Catatan Pembelajaran -->
+                <div>
+                    <label for="inputNotes" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+                        Catatan Pembelajaran <span class="text-rose-400">*</span>
+                    </label>
+                    <textarea id="inputNotes" rows="5" required
+                              placeholder="Tulis poin-poin penting, pelajaran, atau refleksi dari video ini..."
+                              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950/80 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400/70 transition-all resize-y"></textarea>
+                </div>
+
+                <!-- Submit Actions -->
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-white/10">
+                    <button type="button" onclick="closeUploadModal()"
+                            class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-rose-500 hover:opacity-95 shadow-lg shadow-rose-500/20 active:scale-95 transition-all inline-flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Konten</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DETAIL PEMBELAJARAN ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="dialog-panel glass-card rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <!-- Thumbnail Header -->
+            <div class="relative aspect-video w-full bg-zinc-950 overflow-hidden">
+                <img id="detailThumb" src="" alt="Thumbnail Video" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/20 to-transparent"></div>
+                <button type="button" onclick="closeDetailModal()"
+                        class="absolute top-3 right-3 p-2 rounded-full bg-black/65 hover:bg-black text-white backdrop-blur-md transition-colors"
+                        aria-label="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="absolute bottom-4 left-5 right-5 flex flex-wrap items-center gap-2.5">
+                    <span id="detailTopic" class="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-cyan-500 to-rose-500 text-white shadow">
+                        Topik
+                    </span>
+                    <span id="detailDate" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span>-</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Content Body -->
+            <div class="p-5 sm:p-7 space-y-5">
+                <h2 id="detailTitle" class="font-display font-extrabold text-xl sm:text-2xl text-white leading-snug">
+                    Judul Video
+                </h2>
+
+                <div class="p-4 sm:p-5 rounded-xl bg-zinc-950/70 border border-white/10">
+                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2.5">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Catatan Pembelajaran</span>
+                    </div>
+                    <div id="detailNotes" class="text-sm sm:text-[15px] text-zinc-200 leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <button type="button" id="detailDeleteBtn"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Konten</span>
+                    </button>
+
+                    <a id="detailTikTokBtn" href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-rose-500 hover:opacity-95 shadow-lg shadow-cyan-500/15 transition-all">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Tonton di TikTok</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KONFIRMASI HAPUS ==================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="dialog-panel glass-card rounded-2xl w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-display font-bold text-lg text-white">Hapus Konten Ini?</h3>
+                <p id="deleteConfirmText" class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+                    Konten akan dihapus permanen dari penyimpanan browser ini.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="button" onclick="closeDeleteModal()"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-medium text-zinc-200 bg-white/5 hover:bg-white/10 border border-white/10 transition-colors">
+                    Batal
+                </button>
+                <button type="button" id="confirmDeleteBtn"
+                        class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 transition-colors">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TENTANG ==================== -->
+    <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="dialog-panel glass-card rounded-2xl w-full max-w-md p-6 sm:p-7 space-y-5 shadow-2xl">
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-rose-500 p-[1.5px]">
+                        <div class="w-full h-full rounded-[14px] bg-zinc-950 flex items-center justify-center">
+                            <span class="font-display font-extrabold text-sm bg-gradient-to-r from-cyan-400 to-rose-400 bg-clip-text text-transparent">CM?</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-white">Tentang Coba Mikir?</h3>
+                        <p class="text-xs font-medium text-cyan-400">@denn.kacungg</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAboutModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-sm text-zinc-300 leading-relaxed">
+                <strong class="text-white">Coba Mikir?</strong> adalah ruang kurasi dan arsip catatan pembelajaran dari video-video TikTok <strong class="text-white">@denn.kacungg</strong>. Dirancang agar ide, sudut pandang, dan pelajaran penting mudah dicari serta dibaca ulang kapan saja.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-zinc-950/70 border border-white/10">
+                    <div class="font-semibold text-cyan-400 mb-1">Pencarian &amp; Topik</div>
+                    <p class="text-zinc-400 leading-relaxed">Filter cepat otomatis mengikuti topik yang kamu buat.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-zinc-950/70 border border-white/10">
+                    <div class="font-semibold text-rose-400 mb-1">Privasi Lokal</div>
+                    <p class="text-zinc-400 leading-relaxed">Data disimpan langsung di browser menggunakan localStorage.</p>
+                </div>
+            </div>
+
+            <a href="https://www.tiktok.com/@denn.kacungg" target="_blank" rel="noopener noreferrer"
+               class="w-full py-3 px-4 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="external-link" class="w-4 h-4 text-rose-500"></i>
+                <span>Kunjungi TikTok @denn.kacungg</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div class="glass-card rounded-xl px-4 py-3 shadow-2xl flex items-center gap-2.5 text-sm font-medium text-white border-cyan-400/30">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span id="toastMessage">Berhasil!</span>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY = 'coba_mikir_denn_kacungg_v1';
+        const DEFAULT_TIKTOK_URL = 'https://www.tiktok.com/@denn.kacungg';
+        const FALLBACK_THUMB = 'https://placehold.co/640x360/18181b/e4e4e7?text=Coba+Mikir%3F';
+
+        let videos = [];
+        let activeTopic = 'Semua';
+        let searchQuery = '';
+        let sortOrder = 'newest';
+        let thumbMode = 'url';
+        let uploadedThumbDataUrl = '';
+        let deleteTargetId = null;
+        let toastTimer = null;
+
+        // Safe HTML escaping
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Format date string (YYYY-MM-DD -> Indonesian readable format)
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Tanpa tanggal';
+            try {
+                const date = new Date(dateStr + 'T00:00:00');
+                return date.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        // Load from localStorage (starts completely EMPTY if no data exists)
+        function loadVideos() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                videos = Array.isArray(parsed) ? parsed : [];
+            } catch {
+                videos = [];
+            }
+        }
+
+        // Persist to localStorage
+        function saveVideos() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+            } catch {
+                showToast('Gagal menyimpan. Ukuran file gambar mungkin terlalu besar.');
+            }
+        }
+
+        // Show subtle toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            msg.textContent = message;
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2600);
+        }
+
+        // Render dynamic topic pills & datalist suggestions
+        function renderTopicPills() {
+            const container = document.getElementById('topicPillsContainer');
+            const datalist = document.getElementById('topicSuggestions');
+
+            const uniqueTopics = [...new Set(videos.map(v => (v.topic || '').trim()).filter(Boolean))];
+            datalist.innerHTML = uniqueTopics.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
+
+            const allTopics = ['Semua', ...uniqueTopics];
+            if (!allTopics.includes(activeTopic)) {
+                activeTopic = 'Semua';
+            }
+
+            container.innerHTML = allTopics.map(topic => {
+                const isActive = activeTopic === topic;
+                return `
+                    <button type="button" onclick="setTopic('${escapeHtml(topic)}')"
+                            class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-all active:scale-95 ${
+                                isActive
+                                    ? 'bg-gradient-to-r from-cyan-500 to-rose-500 text-white border-transparent shadow-md shadow-cyan-500/15'
+                                    : 'bg-zinc-950/60 text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
+                            }">
+                        ${escapeHtml(topic)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setTopic(topic) {
+            activeTopic = topic;
+            renderTopicPills();
+            renderVideos();
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderVideos();
+        }
+
+        function resetFilters() {
+            activeTopic = 'Semua';
+            clearSearch();
+            renderTopicPills();
+            renderVideos();
+        }
+
+        // Filter & sort video list
+        function getFilteredVideos() {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = videos.filter(v => {
+                const matchesTopic = activeTopic === 'Semua' || (v.topic || '').trim() === activeTopic;
+                const matchesQuery = !q ||
+                    (v.title || '').toLowerCase().includes(q) ||
+                    (v.topic || '').toLowerCase().includes(q) ||
+                    (v.notes || '').toLowerCase().includes(q);
+                return matchesTopic && matchesQuery;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortOrder === 'oldest') {
+                    return (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0);
+                }
+                if (sortOrder === 'title') {
+                    return (a.title || '').localeCompare(b.title || '', 'id');
+                }
+                // Default: newest
+                return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+            });
+
+            return filtered;
+        }
+
+        // Render video cards or empty / no-match states
+        function renderVideos() {
+            const grid = document.getElementById('videoGrid');
+            const emptyContainer = document.getElementById('emptyStateContainer');
+            const countBadge = document.getElementById('itemCountBadge');
+            const filtered = getFilteredVideos();
+
+            countBadge.textContent = `${filtered.length} konten`;
+
+            // Case 1: Completely empty archive (no items uploaded yet)
+            if (videos.length === 0) {
+                grid.innerHTML = '';
+                emptyContainer.classList.remove('hidden');
+                emptyContainer.innerHTML = `
+                    <div class="glass-card rounded-2xl p-10 sm:p-14 text-center max-w-xl mx-auto">
+                        <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-rose-500/20 border border-white/10 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-8 h-8 text-cyan-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2">
+                            Belum Ada Catatan Pembelajaran
+                        </h3>
+                        <p class="text-sm sm:text-base text-zinc-400 leading-relaxed mb-7">
+                            Arsip masih kosong. Yuk mulai unggah video pertama dari <strong class="text-zinc-200">@denn.kacungg</strong> dan tulis pelajaran berhargamu di sini.
+                        </p>
+                        <button type="button" onclick="openUploadModal()"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-rose-500 hover:opacity-95 shadow-lg shadow-rose-500/20 active:scale-95 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Upload Konten Pertama</span>
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Case 2: Items exist, but search/filter returns no match
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyContainer.classList.remove('hidden');
+                emptyContainer.innerHTML = `
+                    <div class="glass-card rounded-2xl p-10 sm:p-12 text-center max-w-lg mx-auto">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400">
+                            <i data-lucide="search-x" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg sm:text-xl text-white mb-2">
+                            Konten tidak ditemukan
+                        </h3>
+                        <p class="text-sm text-zinc-400 mb-6">
+                            Tidak ada catatan yang cocok dengan pencarian atau filter topik saat ini.
+                        </p>
+                        <button type="button" onclick="resetFilters()"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/10 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Filter</span>
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Case 3: Render cards
+            emptyContainer.classList.add('hidden');
+            grid.innerHTML = filtered.map(v => {
+                const thumbSrc = v.thumbnail || FALLBACK_THUMB;
+                const topicLabel = (v.topic || '').trim() || 'Umum';
+                return `
+                    <article class="group glass-card rounded-2xl overflow-hidden flex flex-col hover:border-white/25 transition-all duration-300 hover:-translate-y-1">
+                        <!-- Thumbnail (16:9 with subtle hover zoom) -->
+                        <div class="relative aspect-video w-full bg-zinc-950 overflow-hidden cursor-pointer" onclick="openDetailModal('${escapeHtml(v.id)}')">
+                            <img src="${escapeHtml(thumbSrc)}"
+                                 alt="${escapeHtml(v.title)}"
+                                 onerror="this.src='${FALLBACK_THUMB}'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-950/75 backdrop-blur-md text-cyan-300 border border-white/10">
+                                ${escapeHtml(topicLabel)}
+                            </span>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-5 flex-1 flex flex-col">
+                            <div class="flex items-center gap-1.5 text-xs text-zinc-400 mb-2">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-rose-400"></i>
+                                <span>${formatDate(v.date)}</span>
+                            </div>
+
+                            <h3 onclick="openDetailModal('${escapeHtml(v.id)}')"
+                                class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors leading-snug mb-2 cursor-pointer line-clamp-2">
+                                ${escapeHtml(v.title)}
+                            </h3>
+
+                            <p class="text-sm text-zinc-400 leading-relaxed line-clamp-3 flex-1 mb-5">
+                                ${escapeHtml(v.notes)}
+                            </p>
+
+                            <!-- Quick Actions -->
+                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+                                <button type="button" onclick="openDetailModal('${escapeHtml(v.id)}')"
+                                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">
+                                    <span>Baca Catatan</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <div class="flex items-center gap-1">
+                                    <a href="${escapeHtml(v.url || DEFAULT_TIKTOK_URL)}" target="_blank" rel="noopener noreferrer"
+                                       class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                                       title="Buka di TikTok">
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    </a>
+                                    <button type="button" onclick="openDeleteModal('${escapeHtml(v.id)}')"
+                                            class="p-2 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                            title="Hapus konten">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==================== MODAL HELPERS ====================
+        function showModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Upload Modal
+        function openUploadModal() {
+            const dateInput = document.getElementById('inputDate');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            showModal('uploadModal');
+        }
+
+        function closeUploadModal() {
+            hideModal('uploadModal');
+        }
+
+        function switchThumbMode(mode) {
+            thumbMode = mode;
+            const urlTab = document.getElementById('thumbTabUrl');
+            const fileTab = document.getElementById('thumbTabFile');
+            const urlGroup = document.getElementById('thumbUrlGroup');
+            const fileGroup = document.getElementById('thumbFileGroup');
+
+            if (mode === 'url') {
+                urlTab.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-500 text-zinc-950 transition-all';
+                fileTab.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition-all';
+                urlGroup.classList.remove('hidden');
+                fileGroup.classList.add('hidden');
+                updateThumbnailPreview(document.getElementById('inputThumbUrl').value.trim());
+            } else {
+                fileTab.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-cyan-500 text-zinc-950 transition-all';
+                urlTab.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-white transition-all';
+                fileGroup.classList.remove('hidden');
+                urlGroup.classList.add('hidden');
+                updateThumbnailPreview(uploadedThumbDataUrl);
+            }
+        }
+
+        function updateThumbnailPreview(src) {
+            const box = document.getElementById('thumbPreviewBox');
+            const img = document.getElementById('thumbPreviewImg');
+            if (src) {
+                img.src = src;
+                box.classList.remove('hidden');
+            } else {
+                img.src = '';
+                box.classList.add('hidden');
+            }
+        }
+
+        function clearThumbnailPreview() {
+            uploadedThumbDataUrl = '';
+            document.getElementById('inputThumbUrl').value = '';
+            document.getElementById('inputThumbFile').value = '';
+            updateThumbnailPreview('');
+        }
+
+        // Detail Modal
+        function openDetailModal(id) {
+            const item = videos.find(v => v.id === id);
+            if (!item) return;
+
+            const thumbEl = document.getElementById('detailThumb');
+            thumbEl.src = item.thumbnail || FALLBACK_THUMB;
+            thumbEl.onerror = () => { thumbEl.src = FALLBACK_THUMB; };
+
+            document.getElementById('detailTopic').textContent = (item.topic || '').trim() || 'Umum';
+            document.getElementById('detailDate').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-400"></i><span>${formatDate(item.date)}</span>`;
+            document.getElementById('detailTitle').textContent = item.title;
+            document.getElementById('detailNotes').textContent = item.notes;
+            document.getElementById('detailTikTokBtn').href = item.url || DEFAULT_TIKTOK_URL;
+            document.getElementById('detailDeleteBtn').onclick = () => {
+                closeDetailModal();
+                openDeleteModal(item.id);
+            };
+
+            showModal('detailModal');
+        }
+
+        function closeDetailModal() {
+            hideModal('detailModal');
+        }
+
+        // Delete Modal
+        function openDeleteModal(id) {
+            const item = videos.find(v => v.id === id);
+            if (!item) return;
+            deleteTargetId = id;
+            document.getElementById('deleteConfirmText').textContent = `"${item.title}" akan dihapus permanen dari penyimpanan browser ini.`;
+            showModal('deleteModal');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            hideModal('deleteModal');
+        }
+
+        // About Modal
+        function openAboutModal() {
+            showModal('aboutModal');
+        }
+
+        function closeAboutModal() {
+            hideModal('aboutModal');
+        }
+
+        // ==================== INIT & EVENT LISTENERS ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            loadVideos();
+            renderTopicPills();
+            renderVideos();
+            lucide.createIcons();
+
+            // Search listener
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                renderVideos();
+            });
+
+            // Sort listener
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                sortOrder = e.target.value;
+                renderVideos();
+            });
+
+            // Thumbnail URL live preview
+            document.getElementById('inputThumbUrl').addEventListener('input', (e) => {
+                if (thumbMode === 'url') {
+                    updateThumbnailPreview(e.target.value.trim());
+                }
+            });
+
+            // Thumbnail FileReader upload
+            document.getElementById('inputThumbFile').addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedThumbDataUrl = reader.result;
+                    updateThumbnailPreview(uploadedThumbDataUrl);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Upload form submit
+            document.getElementById('uploadForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('inputTitle').value.trim();
+                const topic = document.getElementById('inputTopic').value.trim() || 'Umum';
+                const date = document.getElementById('inputDate').value || new Date().toISOString().split('T')[0];
+                const url = document.getElementById('inputUrl').value.trim() || DEFAULT_TIKTOK_URL;
+                const notes = document.getElementById('inputNotes').value.trim();
+                const thumbnail = thumbMode === 'file'
+                    ? uploadedThumbDataUrl
+                    : document.getElementById('inputThumbUrl').value.trim();
+
+                if (!title || !notes) return;
+
+                const newItem = {
+                    id: 'cm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    title,
+                    topic,
+                    date,
+                    url,
+                    thumbnail,
+                    notes,
+                    createdAt: Date.now()
+                };
+
+                videos.unshift(newItem);
+                saveVideos();
+
+                // Reset form & UI
+                e.target.reset();
+                clearThumbnailPreview();
+                switchThumbMode('url');
+                closeUploadModal();
+                renderTopicPills();
+                renderVideos();
+                showToast('Konten pembelajaran berhasil disimpan!');
+            });
+
+            // Confirm delete action
+            document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+                if (!deleteTargetId) return;
+                videos = videos.filter(v => v.id !== deleteTargetId);
+                saveVideos();
+                closeDeleteModal();
+                renderTopicPills();
+                renderVideos();
+                showToast('Konten berhasil dihapus.');
+            });
+
+            // Close modals on backdrop click
+            ['uploadModal', 'detailModal', 'deleteModal', 'aboutModal'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) {
+                        hideModal(id);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
